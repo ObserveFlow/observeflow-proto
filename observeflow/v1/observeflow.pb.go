@@ -317,8 +317,13 @@ type Event struct {
 	// Innermost call first.
 	Stack []*StackFrame `protobuf:"bytes,7,rep,name=stack,proto3" json:"stack,omitempty"`
 	// Errors wrapped inside the reported error, outermost first.
-	Causes        []*Cause                   `protobuf:"bytes,8,rep,name=causes,proto3" json:"causes,omitempty"`
-	Attributes    map[string]*AttributeValue `protobuf:"bytes,9,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Causes     []*Cause                   `protobuf:"bytes,8,rep,name=causes,proto3" json:"causes,omitempty"`
+	Attributes map[string]*AttributeValue `protobuf:"bytes,9,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Trace context of the code that reported the event, as W3C/OpenTelemetry
+	// hex IDs: 32 lowercase hex characters for trace_id and 16 for span_id.
+	// Optional. Spans themselves are sent with OTLP, not with Notify.
+	TraceId       string `protobuf:"bytes,10,opt,name=trace_id,json=traceId,proto3" json:"trace_id,omitempty"`
+	SpanId        string `protobuf:"bytes,11,opt,name=span_id,json=spanId,proto3" json:"span_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -414,6 +419,20 @@ func (x *Event) GetAttributes() map[string]*AttributeValue {
 		return x.Attributes
 	}
 	return nil
+}
+
+func (x *Event) GetTraceId() string {
+	if x != nil {
+		return x.TraceId
+	}
+	return ""
+}
+
+func (x *Event) GetSpanId() string {
+	if x != nil {
+		return x.SpanId
+	}
+	return ""
 }
 
 type StackFrame struct {
@@ -799,7 +818,7 @@ const file_observeflow_v1_observeflow_proto_rawDesc = "" +
 	"\x0fruntime_version\x18\x06 \x01(\tR\x0eruntimeVersion\x12\x19\n" +
 	"\bsdk_name\x18\a \x01(\tR\asdkName\x12\x1f\n" +
 	"\vsdk_version\x18\b \x01(\tR\n" +
-	"sdkVersion\"\xf0\x03\n" +
+	"sdkVersion\"\xa4\x04\n" +
 	"\x05Event\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x128\n" +
 	"\ttimestamp\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x124\n" +
@@ -812,7 +831,10 @@ const file_observeflow_v1_observeflow_proto_rawDesc = "" +
 	"\x06causes\x18\b \x03(\v2\x15.observeflow.v1.CauseR\x06causes\x12E\n" +
 	"\n" +
 	"attributes\x18\t \x03(\v2%.observeflow.v1.Event.AttributesEntryR\n" +
-	"attributes\x1a]\n" +
+	"attributes\x12\x19\n" +
+	"\btrace_id\x18\n" +
+	" \x01(\tR\atraceId\x12\x17\n" +
+	"\aspan_id\x18\v \x01(\tR\x06spanId\x1a]\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x124\n" +
 	"\x05value\x18\x02 \x01(\v2\x1e.observeflow.v1.AttributeValueR\x05value:\x028\x01\"o\n" +

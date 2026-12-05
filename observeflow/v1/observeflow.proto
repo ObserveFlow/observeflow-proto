@@ -62,6 +62,11 @@ message Event {
   // Errors wrapped inside the reported error, outermost first.
   repeated Cause causes = 8;
   map<string, AttributeValue> attributes = 9;
+  // Trace context of the code that reported the event, as W3C/OpenTelemetry
+  // hex IDs: 32 lowercase hex characters for trace_id and 16 for span_id.
+  // Optional. Spans themselves are sent with OTLP, not with Notify.
+  string trace_id = 10;
+  string span_id = 11;
 }
 
 message StackFrame {
